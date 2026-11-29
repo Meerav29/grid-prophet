@@ -228,6 +228,17 @@ def _build_quali_rows(year: int, rnd: int, event_name: str, circuit_type: str) -
                         "the fastest session lap (q_segment=%r)", year, rnd, ", ".join(filled),
                         LAPS_FALLBACK_SEGMENT)
 
+    # No time for anyone: jolpica posts the quali order hours before the
+    # Q1/Q2/Q3 times (2026 R22 Qatar), and without an F1TV token FastF1 has no
+    # laps to fall back on. Untimed rows would mark the quali as collected and
+    # give the post-quali refit nothing to condition on, so write none and let
+    # the next collect or repair_round fetch it again.
+    if all(b is None for b, _ in best_by_row):
+        log.warning("  %d Round %d: no quali times yet (%d drivers classified, no Q1/Q2/Q3 "
+                    "times or session laps) -- quali rows not written", year, rnd,
+                    int(results["Position"].notna().sum()))
+        return rows
+
     # Pole is the official one wherever a Q column has times, exactly as
     # before; lap-derived times set it only when the session has none at all.
     pole_time = None

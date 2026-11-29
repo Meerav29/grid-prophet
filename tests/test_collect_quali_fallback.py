@@ -129,3 +129,43 @@ class TestTimedSessionsAreUnchanged:
         laps = _laps([("SAR", 88.0, False)])
         rows = _rows(monkeypatch, results, laps)
         assert rows["SAR"]["best_lap_s"] is None and rows["SAR"]["q_segment"] is None
+
+
+class TestOrderWithoutTimesIsNotWritten:
+    """jolpica can publish the quali order hours before the Q1/Q2/Q3 times
+    (2026 R22 Qatar). Without an F1TV token FastF1 has no laps either, so every
+    row would come back untimed. Writing those rows would let `gp race
+    --mode post-quali` condition on no quali pace at all and mark the round's
+    quali as collected; returning nothing leaves it to be fetched again."""
+
+    RESULTS = _results({"RUS": (None, None, None), "ANT": (None, None, None)})
+
+    class _LapsUnavailable(_StubQuali):
+        @property
+        def laps(self):
+            raise RuntimeError("DataNotLoadedError: no F1TV token")
+
+        @laps.setter
+        def laps(self, value):
+            pass
+
+    def _build(self, monkeypatch):
+        monkeypatch.setattr(collect_v2.fastf1, "get_session",
+                            lambda *a: self._LapsUnavailable(self.RESULTS, None))
+        return _build_quali_rows(2026, 22, "Qatar Grand Prix", "high_speed")
+
+    def test_no_rows_when_no_driver_has_a_time(self, monkeypatch):
+        assert self._build(monkeypatch) == []
+
+    def test_the_skip_is_logged(self, monkeypatch, caplog):
+        with caplog.at_level(logging.WARNING, logger=collect_v2.log.name):
+            self._build(monkeypatch)
+        assert any("no quali times" in m and "2026 Round 22" in m for m in caplog.messages)
+
+    def test_one_timed_driver_is_enough_to_keep_the_session(self, monkeypatch):
+        results = _results({"RUS": (82.0, 81.8, 81.695), "ANT": (None, None, None)})
+        monkeypatch.setattr(collect_v2.fastf1, "get_session",
+                            lambda *a: self._LapsUnavailable(results, None))
+        rows = {r["abbreviation"]: r for r in _build_quali_rows(2026, 22, "Q", "high_speed")}
+        assert rows["RUS"]["best_lap_s"] == pytest.approx(81.695)
+        assert rows["ANT"]["best_lap_s"] is None
