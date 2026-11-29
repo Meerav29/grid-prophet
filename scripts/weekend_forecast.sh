@@ -10,8 +10,10 @@
 # it from race rows: a pit-lane start read back as P22 made R19 worse.
 #
 # If jolpica has posted the quali order but not the times yet, collect_v2 skips the quali
-# and the race step exits 2. Wait for the times, then re-run:
-#   until PYTHONPATH=src python src/repair_round.py 2026 23 Q; do sleep 900; done
+# and the race step exits 2. Wait for the times (Ctrl-C to stop), then re-run this script:
+#   until PYTHONPATH=src python src/repair_round.py "$SEASON" "$ROUND" Q; do sleep 900; done
+# jolpica responses carry a 10-minute max-age, which FastF1's HTTP cache honours, so each
+# 15-minute retry fetches fresh.
 #
 # Needs data/driver_rounds.csv (cloud: `git checkout origin/forecast-data -- data/driver_rounds.csv data/driver_meta.csv`).
 set -euo pipefail
