@@ -9,6 +9,10 @@
 # with slots 1..n (penalties and pit-lane starts already applied). Don't build
 # it from race rows: a pit-lane start read back as P22 made R19 worse.
 #
+# If jolpica has posted the quali order but not the times yet, collect_v2 skips the quali
+# and the race step exits 2. Wait for the times, then re-run:
+#   until PYTHONPATH=src python src/repair_round.py 2026 23 Q; do sleep 900; done
+#
 # Needs data/driver_rounds.csv (cloud: `git checkout origin/forecast-data -- data/driver_rounds.csv data/driver_meta.csv`).
 set -euo pipefail
 SEASON=${1:?season} ROUND=${2:?round} GRID_FILE=${3:-}

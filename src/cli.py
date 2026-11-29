@@ -174,6 +174,15 @@ def _round_is_known(driver_rounds: pd.DataFrame, season: int, round_: int) -> bo
     return not rows.empty
 
 
+def _quali_is_timed(driver_rounds: pd.DataFrame, season: int, round_: int) -> bool:
+    """True when the round has at least one Q row with a `gap_to_best_s`, the
+    column the pace fit reads quali from. Untimed Q rows are dropped by
+    `build_pace_data`, so a post-quali refit on them conditions on nothing."""
+    rows = driver_rounds[(driver_rounds["season"] == season) & (driver_rounds["round"] == round_)
+                          & (driver_rounds["session_type"] == "Q")]
+    return "gap_to_best_s" in rows and rows["gap_to_best_s"].notna().any()
+
+
 def _schedule_event(season: int, round_: int) -> tuple[str, bool] | None:
     """(event_name, is_sprint_weekend) from the FastF1 calendar, or None if the
     calendar cannot be reached or has no such round (offline, or a round the
@@ -584,6 +593,13 @@ def cmd_race(args):
                                   & (driver_rounds["round"] < args.round)
                                   & driver_rounds["session_type"].isin(["Q", "R"])]
             print(f"  entry list taken from round {int(prior['round'].max())}", file=sys.stderr)
+
+    if args.mode == "post-quali" and not _quali_is_timed(driver_rounds, args.season, args.round):
+        print(f"{args.season}:{args.round} has no quali times in driver_rounds.csv (the order may be "
+              "published before the times), so a post-quali refit would condition on no quali pace. "
+              f"Fetch them first: python src/repair_round.py {args.season} {args.round} Q",
+              file=sys.stderr)
+        sys.exit(2)
 
     out_dir = args.out_dir or fit_dir
     os.makedirs(out_dir, exist_ok=True)

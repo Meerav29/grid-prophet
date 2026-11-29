@@ -436,7 +436,9 @@ class TestGridFromQualiIsWired:
         seen = {}
         monkeypatch.setattr(cli, "load_fit", lambda d: ("idata", "data", "rel", None))
         monkeypatch.setattr(cli, "_load_driver_rounds", lambda: pd.DataFrame(
-            [dict(season=2024, round=2, session_type="R", abbreviation="d1", team="T")]))
+            [dict(season=2024, round=2, session_type="R", abbreviation="d1", team="T"),
+             dict(season=2024, round=2, session_type="Q", abbreviation="d1", team="T",
+                  gap_to_best_s=0.0)]))   # post-quali refuses a quali with no times
         monkeypatch.setattr(cli, "_load_driver_meta", lambda: None)
         monkeypatch.setattr(cli, "_load_circuits", lambda: "circuits")
         record = types.SimpleNamespace(path="warm_start", warm_start_s=1.0, total_s=1.0,
@@ -590,6 +592,27 @@ class TestFutureRound:
             cli.cmd_race(args)
         assert exc.value.code == 2
         assert "post-quali" in capsys.readouterr().err
+
+
+    def test_cmd_race_refuses_post_quali_when_the_quali_has_no_times(self, monkeypatch, capsys):
+        """jolpica posts the quali order before the times. Rows like that carry no
+        gap_to_best_s, which the pace fit drops, so the refit would condition on
+        no quali pace and still print a post-quali forecast."""
+        import cli
+        untimed = pd.DataFrame([dict(season=2026, round=3, session_type="Q", abbreviation=d,
+                                     finish_position=float(i), gap_to_best_s=np.nan)
+                                for i, d in enumerate(["RUS", "ANT"], start=1)])
+        monkeypatch.setattr(cli, "load_fit", lambda d: ("idata", "data", "rel", None))
+        monkeypatch.setattr(cli, "_load_driver_rounds", lambda: untimed)
+        monkeypatch.setattr(cli, "_load_circuits", self._circuits)
+        args = types.SimpleNamespace(round=3, season=2026, mode="post-quali", fit_dir="fit",
+                                     out_dir=None, n_trials=10, chains=1, seed=0,
+                                     grid_from_quali=True)
+        with pytest.raises(SystemExit) as exc:
+            cli.cmd_race(args)
+        assert exc.value.code == 2
+        err = capsys.readouterr().err
+        assert "no quali times" in err and "2026:3" in err
 
 
 class TestGridFile:

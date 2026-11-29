@@ -34,7 +34,7 @@ PYTHONPATH=src python -m cli backtest --seasons 2022-2025 --season-level --metho
 
 `data/driver_rounds.csv` and most of `data/` are **gitignored**. Tests use `data/driver_rounds_fixture.csv`. The `forecast-data` branch carries a snapshot (through 2026 R20) for cloud forecasts.
 
-Cloud sessions can't reach FastF1's `livetiming-mirror.fastf1.dev` (the proxy returns 403), so the Oct 24 post-quali routine failed. `api.jolpi.ca` is reachable. In some containers plain `python` is 3.11 while `pip` installs into 3.13 (issue #19, Oct 25).
+Cloud sessions can't reach FastF1's `livetiming-mirror.fastf1.dev` (the proxy returns 403), so the Oct 24 post-quali routine failed. `api.jolpi.ca` is reachable. Since late Nov 2026 F1 live timing needs an F1TV subscription token everywhere, so FastF1 falls back to jolpica for results and `jolpica_laps` for race pace; quali waits until jolpica posts the times (see the Nov 28 entry in docs/autopilot/decisions.md). In some containers plain `python` is 3.11 while `pip` installs into 3.13 (issue #19, Oct 25).
 
 ## Rules
 
