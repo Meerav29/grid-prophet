@@ -29,18 +29,18 @@ Lower is better for log loss and Brier, and higher is better for Spearman.
 | Comparison | Pre-weekend | Post-quali |
 |---|---|---|
 | Backtest mean winner log loss (Nov 26 re-run) | 1.804 | 1.266 |
-| Vegas, repaired (raw-quali grid) | 1.373 | 0.990 |
+| Vegas, repaired (pre-qualifying; raw-quali grid) | 1.373 | 0.990 |
 | Vegas, repaired (penalty grid) | | 0.761 |
 
 **Baselines:** "pole wins" scores 6.91, since the pole sitter didn't win. The pace-rating baseline scores 1.68.
 
 ## What it says
 
-- **The post-quali forecast beat its backtest average on every metric that has one.** Winner log loss was 1.137 against 1.266. Antonelli was the second favourite at 32%, and the two Mercedes together had 72%. The podium Brier of 0.052 is the best of the three 2026 rounds scored this way (Vegas, repaired, was 0.088–0.092).
-- **Qualifying helped the winner call and the podium call, and not the order.** Post-quali log loss is 0.55 nats better than pre-qualifying. Spearman is slightly worse: 0.86 against 0.88. That matches the backtest pattern in `docs/phase2-status.md`, where post-quali beat pre-weekend on log loss in 75 of 88 rounds while order metrics moved much less.
-- **The 80% ranges held.** 21 of 22 drivers finished inside them in both versions. The one miss is Lindblad, whose range was P7–P16 and who retired. The model gave him a 9.4% DNF chance.
+- **The post-quali forecast beat its backtest average on every metric that has one.** Winner log loss was 1.137 against 1.266. Antonelli was the second favourite at 32%, and the two Mercedes together had 72%. The podium Brier of 0.052 is better than either Vegas post-quali run (0.088–0.092, repaired); R18–R20 have no podium Brier recorded on `main` to compare with.
+- **Qualifying helped the winner call and the podium call, and not the order.** Post-quali log loss is 0.55 nats better than pre-qualifying. Spearman is slightly worse: 0.86 against 0.88. In the backtest (`docs/phase2-status.md`) post-quali beat pre-weekend on log loss in 75 of 88 rounds, and Spearman moved much less than log loss (0.600 to 0.665). Here it went slightly the other way, which one race can do.
+- **The 80% ranges held.** 21 of 22 drivers finished inside them in both versions. The one miss is Lindblad, who retired (range P7–P16 post-quali, P6–P19 pre-qualifying). Both versions gave him a 9.4% DNF chance.
 - **The pace read was right about Mercedes and a little low on Antonelli.** His median clean-air lap was 0.80 s quicker than Russell's, which the forecast didn't expect from a 0.13 s qualifying gap. Russell from pole was still the right favourite on the information available. This race doesn't bear on the pole-rate finding (`2026-11-27-pole-rate-check.md`: pole won 48% of the time in rounds where the model gave it 35–50%). Pole lost here, which a 40% forecast allows.
-- **Piastri was the best gain.** He started fourth and finished third, against a 22% podium chance. Norris lost two places from P3. Verstappen, Hamilton and Leclerc finished close to their medians.
+- **Piastri beat his forecast at the front.** He finished third against a median of P5 and a 22% podium chance (Bortoleto and Hülkenberg also beat their medians by two places). Hamilton gained the most on the grid, P9 to P6. Norris lost two places from P3. Verstappen, Hamilton and Leclerc finished close to their medians.
 
 ## Championship after R22
 
