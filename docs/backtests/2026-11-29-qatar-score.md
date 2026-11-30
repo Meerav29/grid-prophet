@@ -11,7 +11,7 @@ Both are scored with `backtest.score_round` against the race rows, which were fe
 
 - **No FastF1 timing.** F1 live timing now needs an F1TV token. Race results came from jolpica through FastF1's Ergast fallback, and clean-air pace from jolpica lap times (`jolpica_laps`). Weather is not recorded, so `is_wet` is blank for R22.
 - **Qualifying was entered by hand.** jolpica posted the order before the times. The 22 Q rows were built from the published lap times; RaceFans and Autosport agree to the thousandth. jolpica's order and Q1/Q2/Q3 segments match those rows exactly.
-- **The grid file was the qualifying order.** Cameron actually started 18th, not 15th, after a grid drop. That moves Hülkenberg, Sainz and Albon up one place each against the forecast's grid. Pérez's five-place penalty didn't change his slot, because he qualified last.
+- **The grid file was the qualifying order.** Camara actually started 18th, not 15th, after a grid drop. That moves Hülkenberg, Sainz and Albon up one place each against the forecast's grid. Pérez's five-place penalty didn't change his slot, because he qualified last.
 
 ## Result
 
