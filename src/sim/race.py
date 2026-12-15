@@ -104,6 +104,7 @@ class RaceTrialInputs:
     # the pre-slice-6 flat scaling.
     mechanical_dnf_prob: np.ndarray = None   # (n_trials, n_drivers)
     incident_dnf_prob: np.ndarray = None     # (n_trials, n_drivers)
+    front_loaded_grid: bool = False
 
 
 def simulate_positions(inputs: RaceTrialInputs, rng: np.random.Generator) -> tuple[np.ndarray, np.ndarray]:
@@ -133,7 +134,12 @@ def simulate_positions(inputs: RaceTrialInputs, rng: np.random.Generator) -> tup
 
     # --- overtaking-difficulty grid-lock penalty ---
     penalty_per_slot = GRID_LOCK_BASE_PENALTY_S / max(inputs.overtaking_difficulty, 1e-6)
-    effective_time = race_time + penalty_per_slot * (grid - 1)
+    slots = grid - 1
+    if inputs.front_loaded_grid:
+        # Endpoint-matched concave curve: marginal cost falls from 1.5x to 0.5x.
+        span = max(int(grid.max()) - 1, 1)
+        slots = slots * (1.5 - 0.5 * slots / span)
+    effective_time = race_time + penalty_per_slot * slots
 
     # --- DNFs ---
     dnf = rng.random(size=(n_trials, n_drivers)) < inputs.dnf_prob
