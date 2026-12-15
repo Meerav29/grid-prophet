@@ -387,7 +387,7 @@ def post_quali_summary(metrics_df: pd.DataFrame, conditioning_log: pd.DataFrame,
 def _post_quali_arm(prior_idata, driver_rounds, driver_meta, circuits, reliability_data,
                      season: int, round_: int, n_trials: int, chains: int,
                      conditioning_records: list, outdir: str,
-                     calibration_rows: list | None = None) -> dict:
+                     calibration_rows: list | None = None, compare_grid_curve: bool = False) -> dict:
     """Condition on round `round_`'s quali (warm-started NUTS, spec sec 6),
     forecast from the real grid, score it. Always returns a `postquali_status`
     -- "ok" with the `*_postquali` metric keys, or "conditioning_failed" /
@@ -425,13 +425,21 @@ def _post_quali_arm(prior_idata, driver_rounds, driver_meta, circuits, reliabili
             forecast, _actual_outcomes(driver_rounds, season, round_), season, round_))
     out = {f"{m}_postquali": scored[f"{m}_model"] for m in POST_QUALI_METRICS}
     out["p_win_pole_postquali"] = scored.get("p_win_pole_model", float("nan"))
+    if compare_grid_curve:
+        candidate = forecast_race(idata, data, reliability_data, driver_rounds, circuits, season,
+                                  round_, n_trials=n_trials, seed=round_, mode="post-quali",
+                                  front_loaded_grid=True)
+        candidate_score = score_round(candidate, driver_rounds, season, round_)
+        for key in (*POST_QUALI_METRICS, "p_win_pole"):
+            out[f"{key}_front_grid"] = candidate_score[f"{key}_model"]
     out["postquali_status"] = "ok"
     return out
 
 
 def run_backtest(seasons: list[int], n_trials: int = 5000, method: str = "advi",
                   rounds: str = "coarse", advi_steps: int = 4000, out_dir: str | None = None,
-                  post_quali: bool = False, post_quali_chains: int = 2) -> pd.DataFrame:
+                  post_quali: bool = False, post_quali_chains: int = 2,
+                  compare_grid_curve: bool = False) -> pd.DataFrame:
     from model.pace import build_pace_data, fit_nuts, fit_advi
     from model.reliability import build_reliability_data
     from model.challenger import build_challenger_frame, fit_challenger
@@ -530,7 +538,7 @@ def run_backtest(seasons: list[int], n_trials: int = 5000, method: str = "advi",
                     metrics.update(_post_quali_arm(
                         idata, driver_rounds, driver_meta, circuits, reliability_data, season, rr,
                         n_trials, post_quali_chains, conditioning_records, outdir,
-                        calibration_rows=calibration_rows_postquali,
+                        calibration_rows=calibration_rows_postquali, compare_grid_curve=compare_grid_curve,
                     ))
                 if metrics is not None:
                     metrics["fit_elapsed_s"] = fit_elapsed

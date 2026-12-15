@@ -88,6 +88,17 @@ class TestPostQualiRealGrid:
     """Spec sec 3.3 step 3: post-quali mode uses the real grid, pre-weekend
     mode simulates one from the quali equation."""
 
+    def test_front_loaded_curve_increases_first_gap_and_reduces_last_gap(self):
+        # At unit difficulty the linear gaps are 0.55 s. The candidate's
+        # two gaps on a three-car grid are 0.6875 s and 0.4125 s.
+        inputs = _make_inputs([1.1, 0.5, 0.0], [0.] * 3, 1., n_trials=1,
+                              race_sigma=0., grid=[1, 2, 3])
+        baseline, _ = simulate_positions(inputs, np.random.default_rng(0))
+        inputs.front_loaded_grid = True
+        candidate, _ = simulate_positions(inputs, np.random.default_rng(0))
+        assert baseline[0, 1] == 1
+        assert candidate[0, 1] == 3
+
     def test_real_grid_is_used_verbatim(self):
         # quali pace says driver 0 is fastest; the real grid puts them last. At
         # Monaco-like difficulty the grid dominates, so the pole-sitter wins...

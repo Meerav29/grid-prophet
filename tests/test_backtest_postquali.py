@@ -190,8 +190,9 @@ class TestBacktestWiring:
         monkeypatch.setattr(backtest, "run_backtest", lambda **kw: seen.update(kw))
         args = build_parser().parse_args(
             ["backtest", "--seasons", "2024", "--post-quali", "--post-quali-chains", "4",
-             "--rounds", "all"])
+             "--rounds", "all", "--compare-grid-curve"])
         cli.cmd_backtest(args)
         assert seen["post_quali"] is True
+        assert seen["compare_grid_curve"] is True
         assert seen["post_quali_chains"] == 4
         assert seen["rounds"] == "all"

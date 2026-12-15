@@ -414,7 +414,8 @@ def forecast_weekend(idata, data, reliability_data, driver_rounds: pd.DataFrame,
                       season: int, round_: int, n_trials: int = 50_000, seed: int = 0,
                       mode: str = "pre", overtaking_data=None,
                       grid_from_quali: bool = False,
-                      grid_table: pd.DataFrame | None = None) -> tuple[pd.DataFrame, pd.DataFrame | None]:
+                      grid_table: pd.DataFrame | None = None,
+                      front_loaded_grid: bool = False) -> tuple[pd.DataFrame, pd.DataFrame | None]:
     """Forecast one round's events: `(grand_prix, sprint_or_None)`.
 
     `mode="pre"` simulates quali for the grid, `mode="post-quali"` uses the
@@ -522,6 +523,7 @@ def forecast_weekend(idata, data, reliability_data, driver_rounds: pd.DataFrame,
         incident_dnf_prob=incident_prob,
         overtaking_difficulty=overtaking_difficulty,
         grid=grid,
+        front_loaded_grid=front_loaded_grid,
     )
     outcome = simulate_weekend(inputs, rng, has_sprint=has_sprint, sprint_grid=sprint_grid)
     grand_prix = summarize_trials(outcome.positions, outcome.dnf, driver_ids, teams,
@@ -800,6 +802,8 @@ def cmd_backtest(args):
     if len(seasons) == 2:
         seasons = list(range(seasons[0], seasons[1] + 1))
 
+    if args.compare_grid_curve and (not args.post_quali or args.season_level):
+        raise SystemExit("--compare-grid-curve requires a race-level --post-quali backtest")
     if args.season_level:
         from backtest import run_season_backtest
 
@@ -812,6 +816,7 @@ def cmd_backtest(args):
         seasons=seasons, n_trials=args.n_trials, method=args.method,
         rounds=args.rounds, advi_steps=args.advi_steps, out_dir=args.out_dir,
         post_quali=args.post_quali, post_quali_chains=args.post_quali_chains,
+        compare_grid_curve=args.compare_grid_curve,
     )
 
 
@@ -878,6 +883,8 @@ def build_parser() -> argparse.ArgumentParser:
     p_bt.add_argument("--post-quali", action="store_true",
                       help="Also condition on each round's quali and score the post-quali forecast "
                            "against pre-weekend (Phase 2 gate); writes conditioning_log.csv")
+    p_bt.add_argument("--compare-grid-curve", action="store_true",
+                      help="Score a second GP forecast with a concave grid penalty, using the same posterior and seed")
     p_bt.add_argument("--post-quali-chains", type=int, default=2,
                       help="chains for each round's post-quali conditioning refit")
     p_bt.add_argument("--season-level", action="store_true",
